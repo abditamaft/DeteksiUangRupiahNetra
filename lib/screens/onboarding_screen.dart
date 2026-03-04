@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_tts/flutter_tts.dart';
-import 'package:rupiah_netra/screens/camera_screen.dart'; // Sesuaikan folder project-mu
+import 'package:audioplayers/audioplayers.dart'; // ---> FITUR BARU: Pemutar MP3
+import 'package:rupiah_netra/screens/camera_screen.dart'; 
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({Key? key}) : super(key: key);
@@ -10,7 +10,8 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  FlutterTts flutterTts = FlutterTts();
+  // ---> FITUR BARU: Deklarasi alat pemutar audio
+  final AudioPlayer _audioPlayer = AudioPlayer();
   final Color danaBlue = const Color(0xFF118EEA);
 
   @override
@@ -20,20 +21,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _playWelcomeVoice() async {
-    await flutterTts.setLanguage("id-ID");
-    
-    // RUMUS SUARA PEREMPUAN MENENANGKAN
-    await flutterTts.setPitch(1.15); // Nada ditinggikan sedikit (karakter perempuan)
-    await flutterTts.setSpeechRate(0.40); // Kecepatan diturunkan agar santai dan tenang
-
-    await flutterTts.speak(
-      "Selamat datang di aplikasi Netra Rupiah. Untuk hasil terbaik, letakkan uang dengan jarak sekitar satu jengkal dari kamera handphone Anda. Ketuk tombol besar di bagian paling bawah layar untuk mulai mendeteksi."
-    );
+    // ---> FITUR BARU: Memutar file MP3 dari folder assets
+    // Catatan: audioplayers otomatis membaca dari dalam folder assets/
+    await _audioPlayer.play(AssetSource('audio/welcome.mp3'));
   }
 
   @override
   void dispose() {
-    flutterTts.stop();
+    _audioPlayer.dispose(); // Matikan pemutar saat keluar halaman
     super.dispose();
   }
 
@@ -67,10 +62,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
             
-            // TOMBOL MULAI RAKSASA
             SizedBox(
               width: double.infinity,
-              height: 150, // Tombol sangat besar untuk tunanetra
+              height: 150, 
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
@@ -82,8 +76,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   elevation: 10,
                 ),
-                onPressed: () {
-                  flutterTts.stop(); // Hentikan suara jika tombol ditekan sebelum selesai
+                onPressed: () async {
+                  await _audioPlayer.stop(); // Hentikan MP3 jika tombol ditekan
+                  if (!mounted) return;
                   Navigator.pushReplacement(
                     context, 
                     MaterialPageRoute(builder: (context) => const CameraScreen())

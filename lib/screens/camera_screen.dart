@@ -5,6 +5,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter_vision/flutter_vision.dart';
 import 'dart:async'; // Wajib untuk fitur Timer Looping
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:audioplayers/audioplayers.dart'; // <--- TAMBAHKAN INI
 
 class CameraScreen extends StatefulWidget {
   const CameraScreen({Key? key}) : super(key: key);
@@ -30,6 +31,7 @@ class _CameraScreenState extends State<CameraScreen> {
   
   // ---> FITUR BARU: Variabel untuk menyimpan Timer suara
   Timer? timerInstruksi; 
+  final AudioPlayer audioPlayer = AudioPlayer();
 
   @override
   void initState() {
@@ -53,8 +55,10 @@ class _CameraScreenState extends State<CameraScreen> {
         setState(() {
           isLoaded = true;
         });
-        // ---> FITUR BARU: Panggil instruksi suara saat kamera pertama kali siap
-        mulaiTimerInstruksi(); 
+        Future.delayed(const Duration(seconds: 1), () {
+          mulaiTimerInstruksi(); 
+        });
+        
       });
     });
   }
@@ -64,12 +68,12 @@ class _CameraScreenState extends State<CameraScreen> {
     timerInstruksi?.cancel(); // Matikan timer yang lama jika ada
     
     // Ucapkan pertama kali
-    flutterTts.speak("Ketuk area layar paling bawah untuk mengambil gambar uang.");
+    audioPlayer.play(AssetSource('audio/instruksi_kamera.mp3'));
     
     // Looping suara setiap 8 detik jika belum difoto
-    timerInstruksi = Timer.periodic(const Duration(seconds: 8), (timer) {
+    timerInstruksi = Timer.periodic(const Duration(seconds: 4), (timer) {
       if (capturedImage == null && !isDetecting) {
-        flutterTts.speak("Ketuk area layar paling bawah untuk mengambil gambar uang.");
+        audioPlayer.play(AssetSource('audio/instruksi_kamera.mp3'));
       }
     });
   }
@@ -88,6 +92,8 @@ class _CameraScreenState extends State<CameraScreen> {
 
     // ---> FITUR BARU: Hentikan suara instruksi saat tombol ditekan agar tidak tabrakan
     timerInstruksi?.cancel(); 
+    await audioPlayer.stop(); // Matikan MP3 instruksi yang sedang ngoceh
+    await flutterTts.stop();  // Matikan Google TTS (jika ada sisa)
 
     try {
       setState(() {
@@ -127,7 +133,7 @@ class _CameraScreenState extends State<CameraScreen> {
           isDetecting = false;
         });
         // ---> FITUR BARU: Ubah kalimat saat tidak ada uang terdeteksi
-        flutterTts.speak("Tidak ada uang yang terdeteksi. Ketuk area bawah layar untuk mendeteksi ulang.");
+        audioPlayer.play(AssetSource('audio/tidak_ditemukan.mp3'));
       }
     } catch (e) {
       print("Error Ambil Foto: $e");
@@ -137,7 +143,7 @@ class _CameraScreenState extends State<CameraScreen> {
     }
   }
 
-  void hitungTotalUang(List<Map<String, dynamic>> results) {
+  void hitungTotalUang(List<Map<String, dynamic>> results) async {
     int tempTotal = 0;
     
     for (var myResult in results) {
@@ -159,11 +165,14 @@ class _CameraScreenState extends State<CameraScreen> {
 
     if (totalUang > 0) {
       // ---> FITUR BARU: Tambahan kalimat instruksi setelah menyebutkan nominal
+      await audioPlayer.stop();
       flutterTts.speak("Terdeteksi uang sejumlah $totalUang rupiah. Ketuk kembali area bawah layar untuk mendeteksi ulang.");
     }
   }
 
-  void retakeFoto() {
+  void retakeFoto() async {
+    await audioPlayer.stop();
+    await flutterTts.stop();
     setState(() {
       capturedImage = null;
       yoloResults = [];
@@ -206,8 +215,8 @@ class _CameraScreenState extends State<CameraScreen> {
 
   @override
   void dispose() async {
-    // ---> FITUR BARU: Hentikan timer agar tidak error/memory leak saat keluar aplikasi
     timerInstruksi?.cancel(); 
+    audioPlayer.dispose(); // <--- TAMBAHKAN INI
     super.dispose();
     controller.dispose();
     await vision.closeYoloModel();
