@@ -44,7 +44,8 @@ class _CameraScreenState extends State<CameraScreen> {
     flutterTts = FlutterTts();
 
     await flutterTts.setLanguage("id-ID");
-    await flutterTts.setSpeechRate(0.5);
+    await flutterTts.setPitch(1.15);
+    await flutterTts.setSpeechRate(0.40);
 
     await controller.initialize().then((value) {
       if (!mounted) return;
@@ -226,7 +227,7 @@ class _CameraScreenState extends State<CameraScreen> {
       backgroundColor: Colors.black,
       appBar: AppBar(
         title: const Text("Netra Rupiah", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.grey[900],
+        backgroundColor: const Color(0xFF118EEA),
         centerTitle: true,
       ),
       body: capturedImage == null ? buildCameraView() : buildResultView(),
@@ -250,7 +251,7 @@ class _CameraScreenState extends State<CameraScreen> {
               child: Container(
                 height: 180, 
                 decoration: BoxDecoration(
-                  color: Colors.blueAccent.withOpacity(0.9), 
+                  color: const Color(0xFF118EEA).withOpacity(0.95),
                   borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(30),
                     topRight: Radius.circular(30),
