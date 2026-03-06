@@ -19,8 +19,8 @@ class _SplashScreenState extends State<SplashScreen> {
     // Berpindah ke Onboarding setelah 3 detik
     Future.delayed(const Duration(seconds: 3), () {
       Navigator.pushReplacement(
-        context, 
-        MaterialPageRoute(builder: (context) => const OnboardingScreen())
+        context,
+        MaterialPageRoute(builder: (context) => const OnboardingScreen()),
       );
     });
   }
@@ -31,36 +31,76 @@ class _SplashScreenState extends State<SplashScreen> {
       backgroundColor: Colors.white,
       // ---> REVISI: Tambahkan SizedBox width infinity agar ke tengah
       body: SizedBox(
-        width: double.infinity, 
+        width: double.infinity,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.center, // Pastikan rata tengah
           children: [
-            const SizedBox(height: 10), 
-            
+            const SizedBox(height: 10),
+
             // AREA TENGAH: Logo & Nama Aplikasi
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 130,
-                  height: 130,
-                  decoration: BoxDecoration(
-                    color: danaBlue.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
+                SizedBox(
+                  width: 210,
+                  height: 210,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      Icon(Icons.visibility, size: 75, color: danaBlue), 
-                      Positioned(
-                        bottom: 25,
-                        child: Icon(Icons.payments, size: 30, color: Colors.greenAccent[700]), 
-                      )
+                      // 1. Bentuk Mata Geometris (Filosofi "Netra")
+                      Transform.rotate(
+                        angle:
+                            3.14159 /
+                            4, // Diputar 45 derajat agar membentuk mata
+                        child: Container(
+                          width: 125,
+                          height: 125,
+                          decoration: BoxDecoration(
+                            color: danaBlue.withOpacity(0.05),
+                            border: Border.all(color: danaBlue, width: 6),
+                            // Sudut asimetris untuk membentuk ujung mata yang tajam
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(45),
+                              bottomRight: Radius.circular(45),
+                              topRight: Radius.circular(15),
+                              bottomLeft: Radius.circular(15),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // 2. Pupil Mata (Filosofi Fokus pada "Rupiah")
+                      Container(
+                        width: 85,
+                        height: 85,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: danaBlue.withOpacity(0.2),
+                              blurRadius: 15,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: Center(
+                          child: Text(
+                            "Rp",
+                            style: TextStyle(
+                              fontSize: 36,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.greenAccent[700],
+                              letterSpacing: -1.0, // Dapatkan kesan logo padat
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 25),
                 Text(
                   "Netra Rupiah",
                   style: TextStyle(
@@ -72,7 +112,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 ),
               ],
             ),
-            
+
             // AREA BAWAH: Branding Name
             Padding(
               padding: const EdgeInsets.only(bottom: 30),
@@ -85,7 +125,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   letterSpacing: 2.0,
                 ),
               ),
-            )
+            ),
           ],
         ),
       ),
